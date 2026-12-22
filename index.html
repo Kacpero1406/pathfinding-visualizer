@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Narysuj ściany i zobacz, jak BFS, Dijkstra i A* szukają drogi od startu do celu.">
+  <title>Szukanie drogi</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Szukanie drogi</h1>
+  <p class="lead">Narysuj ściany i zobacz, jak BFS, Dijkstra i A* szukają drogi od startu do celu.</p>
+  <section class="card">
+    <div class="row">
+      <label>Algorytm<select id="algorithm"><option value="astar">A*</option><option value="dijkstra">Dijkstra</option><option value="bfs">BFS</option></select></label>
+      <label>Rysuj<select id="tool"><option value="wall">Ściana</option><option value="mud">Błoto (koszt 5)</option><option value="empty">Gumka</option></select></label>
+      <button type="button" id="run" class="primary">Szukaj drogi</button>
+      <button type="button" id="maze">Losowy labirynt</button>
+      <button type="button" id="clear">Wyczyść</button>
+    </div>
+    <p id="result" role="status"></p>
+  </section>
+  <section class="card">
+    <canvas id="board" aria-label="Plansza. Przeciągnij, aby rysować. Start i cel można przesuwać."></canvas>
+    <div class="legend"><span class="start">Start</span><span class="goal">Cel</span><span class="wall">Ściana</span><span class="mud">Błoto</span><span class="seen">Sprawdzone</span><span class="path">Droga</span></div>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
