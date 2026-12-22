@@ -4,29 +4,37 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
-  <meta name="description" content="Narysuj ściany i zobacz, jak BFS, Dijkstra i A* szukają drogi od startu do celu.">
+  <meta name="description" content="Narysuj ściany i zobacz, jak cztery algorytmy szukają drogi od startu do celu.">
   <title>Szukanie drogi</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="base.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
   <h1>Szukanie drogi</h1>
-  <p class="lead">Narysuj ściany i zobacz, jak BFS, Dijkstra i A* szukają drogi od startu do celu.</p>
+  <p class="lead">Narysuj ściany i zobacz, jak cztery algorytmy szukają drogi od startu do celu.</p>
   <section class="card">
     <div class="row">
-      <label>Algorytm<select id="algorithm"><option value="astar">A*</option><option value="dijkstra">Dijkstra</option><option value="bfs">BFS</option></select></label>
+      <label>Algorytm<select id="algorithm"><option value="astar">A*</option><option value="greedy">Zachłanny</option><option value="dijkstra">Dijkstra</option><option value="bfs">BFS</option></select></label>
       <label>Rysuj<select id="tool"><option value="wall">Ściana</option><option value="mud">Błoto (koszt 5)</option><option value="empty">Gumka</option></select></label>
       <button type="button" id="run" class="primary">Szukaj drogi</button>
+      <button type="button" id="compare">Porównaj wszystkie</button>
       <button type="button" id="maze">Losowy labirynt</button>
+      <button type="button" id="share">Kopiuj link</button>
       <button type="button" id="clear">Wyczyść</button>
     </div>
     <p id="result" role="status"></p>
+    <div class="scroll" id="comparison" hidden><table>
+      <thead><tr><th>Algorytm</th><th>Sprawdzone pola</th><th>Długość drogi</th><th>Koszt</th><th>Wynik</th></tr></thead>
+      <tbody id="rows"></tbody></table></div>
   </section>
   <section class="card">
     <canvas id="board" aria-label="Plansza. Przeciągnij, aby rysować. Start i cel można przesuwać."></canvas>
-    <div class="legend"><span class="start">Start</span><span class="goal">Cel</span><span class="wall">Ściana</span><span class="mud">Błoto</span><span class="seen">Sprawdzone</span><span class="path">Droga</span></div>
+    <div class="legend"><span class="start">Start</span><span class="goal">Cel</span><span class="wall">Ściana</span><span class="mud-cell">Błoto</span><span class="seen">Sprawdzone</span><span class="path">Droga</span></div>
   </section>
 </main>
+<footer class="site-footer"><span>Kacper Kulon</span><a href="https://github.com/Kacpero1406/pathfinding-visualizer">Kod na GitHubie</a><a href="https://github.com/Kacpero1406">Inne projekty</a></footer>
 <script type="module" src="app.js"></script>
 </body>
 </html>

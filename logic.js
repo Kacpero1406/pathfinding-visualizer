@@ -1,3 +1,4 @@
+export const ALGORITHMS = { astar: "A*", greedy: "Zachłanny", dijkstra: "Dijkstra", bfs: "BFS" };
 export const COST = { empty: 1, mud: 5 };
 
 class Heap {
@@ -37,8 +38,8 @@ class Heap {
 }
 
 export function search({ width, height, cells, start, goal }, algorithm) {
-  const weighted = algorithm !== "bfs";
-  const estimate = (i) => (algorithm === "astar" ? Math.abs((i % width) - (goal % width)) + Math.abs(Math.floor(i / width) - Math.floor(goal / width)) : 0);
+  const weighted = algorithm === "dijkstra" || algorithm === "astar";
+  const estimate = (i) => (algorithm === "astar" || algorithm === "greedy" ? Math.abs((i % width) - (goal % width)) + Math.abs(Math.floor(i / width) - Math.floor(goal / width)) : 0);
   const distance = new Map([[start, 0]]);
   const previous = new Map();
   const closed = new Set();
@@ -63,7 +64,7 @@ export function search({ width, height, cells, start, goal }, algorithm) {
       distance.set(next, total);
       previous.set(next, cell);
       order += 1;
-      open.push({ cell: next, priority: total + estimate(next), order });
+      open.push({ cell: next, priority: (algorithm === "greedy" ? 0 : total) + estimate(next), order });
     }
   }
 
@@ -72,6 +73,40 @@ export function search({ width, height, cells, start, goal }, algorithm) {
   const path = [goal];
   while (path[0] !== start) path.unshift(previous.get(path[0]));
   return { visited, path, cost: path.slice(1).reduce((sum, i) => sum + COST[cells[i]], 0) };
+}
+
+export function compare(board) {
+  const rows = Object.keys(ALGORITHMS).map((id) => {
+    const { visited, path, cost } = search(board, id);
+    return { id, visited: visited.length, length: Math.max(0, path.length - 1), cost };
+  });
+  const best = Math.min(...rows.map((r) => r.cost ?? Infinity));
+  return rows.map((r) => ({ ...r, optimal: r.cost !== null && r.cost === best }));
+}
+
+const CODES = { empty: "0", wall: "1", mud: "2" };
+
+export function encode({ width, height, cells, start, goal }) {
+  const text = cells.map((c) => CODES[c]).join("").replace(/(.)\1{2,}/g, (run, c) => `${c}x${run.length.toString(36)}.`);
+  return [width, height, start, goal, text].join("-");
+}
+
+export function decode(code) {
+  const [width, height, start, goal, text = ""] = code.split("-");
+  const board = { width: Number(width), height: Number(height), start: Number(start), goal: Number(goal) };
+  const total = board.width * board.height;
+  const inside = (n) => Number.isInteger(n) && n >= 0 && n < total;
+  if (![board.width, board.height].every((n) => Number.isInteger(n) && n >= 5 && n <= 80) || !inside(board.start) || !inside(board.goal) || board.start === board.goal) return null;
+  const names = Object.keys(CODES);
+  const cells = [];
+  for (const [, c, run] of text.matchAll(/([012])(?:x([0-9a-z]{1,3})\.)?/g)) {
+    const count = run ? parseInt(run, 36) : 1;
+    if (cells.length + count > total) return null;
+    cells.push(...Array(count).fill(names[c]));
+  }
+  if (cells.length !== total) return null;
+  cells[board.start] = cells[board.goal] = "empty";
+  return { ...board, cells };
 }
 
 export function maze(width, height, random = Math.random) {

@@ -1,15 +1,16 @@
-import { maze, search } from "./logic.js";
+import { ALGORITHMS, compare, decode, encode, maze, search } from "./logic.js";
+import { $, el } from "./ui.js";
 
-const $ = (id) => document.getElementById(id);
 const canvas = $("board");
 const context = canvas.getContext("2d");
-const width = matchMedia("(max-width: 640px)").matches ? 21 : 45;
-const height = matchMedia("(max-width: 640px)").matches ? 25 : 21;
+const shared = decode(location.hash.slice(1));
+const narrow = matchMedia("(max-width: 640px)").matches;
+const width = shared?.width ?? (narrow ? 21 : 45);
+const height = shared?.height ?? (narrow ? 25 : 21);
 const COLORS = { wall: "#46535f", mud: "#b98a4e", seen: "#8fb7ee", path: "#f2b705", start: "#1c8a55", goal: "#d0382c" };
-const NAMES = { astar: "A*", dijkstra: "Dijkstra", bfs: "BFS" };
-let cells = Array(width * height).fill("empty");
-let start = width * (height >> 1) + 3;
-let goal = width * (height >> 1) + width - 4;
+let cells = shared?.cells ?? Array(width * height).fill("empty");
+let start = shared?.start ?? width * (height >> 1) + 3;
+let goal = shared?.goal ?? width * (height >> 1) + width - 4;
 let result = null;
 let shown = 0;
 let frame = 0;
@@ -45,6 +46,7 @@ function reset() {
   result = null;
   shown = 0;
   $("result").textContent = "";
+  $("comparison").hidden = true;
 }
 
 function finish(name) {
@@ -55,7 +57,7 @@ function finish(name) {
 
 function run() {
   reset();
-  const name = NAMES[$("algorithm").value];
+  const name = ALGORITHMS[$("algorithm").value];
   result = search({ width, height, cells, start, goal }, $("algorithm").value);
   const total = result.visited.length + result.path.length;
   const step = matchMedia("(prefers-reduced-motion: reduce)").matches ? total : Math.max(2, Math.ceil(total / 150));
@@ -94,6 +96,18 @@ canvas.addEventListener("pointerdown", (event) => {
 canvas.addEventListener("pointermove", (event) => { if (drag) apply(cellAt(event)); });
 for (const name of ["pointerup", "pointercancel"]) canvas.addEventListener(name, () => { drag = null; });
 $("run").addEventListener("click", run);
+$("compare").addEventListener("click", () => {
+  reset();
+  draw();
+  $("rows").replaceChildren(...compare({ width, height, cells, start, goal }).map((r) => el("tr", {},
+    ...[ALGORITHMS[r.id], r.visited, r.cost === null ? "–" : r.length, r.cost ?? "–"].map((text) => el("td", { textContent: text })),
+    el("td", { className: r.optimal ? "good" : r.cost === null ? "bad" : "mid", textContent: r.optimal ? "najtańsza" : r.cost === null ? "nie ma drogi" : "droższa" }))));
+  $("comparison").hidden = false;
+});
+$("share").addEventListener("click", async () => {
+  history.replaceState(null, "", `#${encode({ width, height, cells, start, goal })}`);
+  try { await navigator.clipboard.writeText(location.href); $("result").textContent = "Link do planszy skopiowany."; } catch { $("result").textContent = "Link do planszy jest w pasku adresu."; }
+});
 $("maze").addEventListener("click", () => {
   reset();
   cells = maze(width, height);

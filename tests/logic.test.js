@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { maze, search } from "../logic.js";
+import { compare, decode, encode, maze, search } from "../logic.js";
 
 function grid(...rows) {
   const text = rows.join("");
@@ -35,4 +35,22 @@ test("A* daje ten sam koszt co Dijkstra i sprawdza nie więcej pól", () => {
     assert.equal(a.cost, d.cost);
     assert.ok(a.visited.length <= d.visited.length);
   }
+});
+
+test("algorytm zachłanny bywa szybszy, ale nie zawsze znajduje najtańszą drogę", () => {
+  const board = grid("S~~G", "....");
+  const rows = Object.fromEntries(compare(board).map((r) => [r.id, r]));
+  assert.equal(rows.greedy.optimal, false);
+  assert.equal(rows.astar.optimal && rows.dijkstra.optimal, true);
+  assert.ok(rows.greedy.visited <= rows.astar.visited);
+});
+
+test("plansza przechodzi przez link bez zmian", () => {
+  const board = { width: 21, height: 15, cells: maze(21, 15), start: 22, goal: 21 * 14 - 2 };
+  board.cells[board.start] = board.cells[board.goal] = "empty";
+  assert.deepEqual(decode(encode(board)), board);
+});
+
+test("uszkodzony link jest odrzucany", () => {
+  for (const code of ["", "abc", "5-5-0-1-0", "9999-9999-0-1-0xzzz.", "5-5-0-0-0xp.", "5-5-0-1-0xzzz."]) assert.equal(decode(code), null, code);
 });
